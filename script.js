@@ -6,7 +6,7 @@ const STORAGE = {
   budget: "Spendlens_budget",
   snapshots: "Spendlens_snapshots",
   profileImage: "Spendlens_profile_image",
-  recommendedPortfolio: "Spendlens_recommended_portfolio",
+  recommendedPortfolio: "Spendlens_recommended_portfolio", 
   demoMode: "Spendlens_demo_mode",
   demoOrigin: "Spendlens_demo_origin",
   demoBudget: "Spendlens_demo_budget",
@@ -18,8 +18,6 @@ if (typeof window !== "undefined") {
 if (typeof global !== "undefined") {
   global.STORAGE = STORAGE;
 }
-
-
 
 function getData(key, defaultValue) {
   const data = localStorage.getItem(key);
