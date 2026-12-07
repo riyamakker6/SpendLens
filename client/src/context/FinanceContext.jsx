@@ -88,17 +88,30 @@ export function FinanceProvider({ children }) {
 
   const updateSubscription = useCallback(
     async (id, payload) => {
+      const hasCostOrCycle = payload.cost !== undefined || payload.billingCycle !== undefined;
       const monthlyCost =
         payload.monthlyCost !== undefined
           ? Number(payload.monthlyCost)
-          : calculateMonthlyCost(payload.cost, payload.billingCycle);
+          : payload.cost !== undefined
+          ? calculateMonthlyCost(payload.cost, payload.billingCycle)
+          : undefined;
+      const body =
+        monthlyCost !== undefined && Number.isFinite(monthlyCost)
+          ? { ...payload, monthlyCost }
+          : { ...payload };
 
       if (isDemo) {
         let updatedItem = null;
         setSubscriptions((prev) =>
           prev.map((s) => {
             if (String(s._id || s.id) === String(id)) {
-              updatedItem = { ...s, ...payload, monthlyCost };
+              const nextMonthly =
+                body.monthlyCost !== undefined
+                  ? body.monthlyCost
+                  : hasCostOrCycle
+                  ? calculateMonthlyCost(body.cost ?? s.cost, body.billingCycle ?? s.billingCycle)
+                  : s.monthlyCost;
+              updatedItem = { ...s, ...body, monthlyCost: nextMonthly };
               return updatedItem;
             }
             return s;
@@ -108,7 +121,7 @@ export function FinanceProvider({ children }) {
         return updatedItem;
       }
 
-      const updated = await subscriptionService.update(id, { ...payload, monthlyCost });
+      const updated = await subscriptionService.update(id, body);
       setSubscriptions((prev) =>
         prev.map((s) => (String(s._id || s.id) === String(id) ? updated : s))
       );

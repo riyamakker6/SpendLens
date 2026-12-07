@@ -172,15 +172,14 @@ export function getUpcomingRenewals(subscriptions = [], maxDays = 30) {
   return getActiveSubscriptions(subscriptions)
     .filter((s) => Boolean(s.renewalDate))
     .map((s) => {
-      const parts = String(s.renewalDate).split('-');
-      let renewDate;
-      if (parts.length === 3) {
-        renewDate = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
-      } else {
-        renewDate = new Date(s.renewalDate);
-      }
+      const raw = String(s.renewalDate).trim();
+      const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const renewDate = isoMatch
+        ? new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]))
+        : new Date(raw);
+      if (Number.isNaN(renewDate.getTime())) return null;
       renewDate.setHours(0, 0, 0, 0);
-      const daysUntil = Math.ceil((renewDate - today) / (1000 * 60 * 60 * 24));
+      const daysUntil = Math.round((renewDate - today) / (1000 * 60 * 60 * 24));
       return {
         ...s,
         id: String(s._id || s.id),
@@ -188,7 +187,7 @@ export function getUpcomingRenewals(subscriptions = [], maxDays = 30) {
         urgency: daysUntil === 0 ? 'today' : daysUntil <= 3 ? 'due soon' : 'upcoming',
       };
     })
-    .filter((s) => s.daysUntil >= 0 && s.daysUntil <= maxDays)
+    .filter((s) => s && s.daysUntil >= 0 && s.daysUntil <= maxDays)
     .sort((a, b) => a.daysUntil - b.daysUntil);
 }
 

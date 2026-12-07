@@ -8,6 +8,7 @@ import {
   Pencil,
 } from 'lucide-react';
 import { useFinance } from '../hooks/useFinance';
+import { useToast } from '../context/ToastContext';
 import { StatCard } from '../components/common/StatCard';
 import { Modal } from '../components/common/Modal';
 import { EmptyState } from '../components/common/EmptyState';
@@ -16,6 +17,7 @@ import { getCategorySpendMap, getSubscriptionTotals } from '../utils/financeCalc
 import { formatMoney } from '../utils/formatters';
 
 export function BudgetsPage() {
+  const { showToast } = useToast();
   const {
     subscriptions,
     overallBudget,
@@ -51,16 +53,32 @@ export function BudgetsPage() {
     e.preventDefault();
     const val = Number(overallInput);
     if (!Number.isFinite(val) || val < 0) return;
-    await saveOverallBudget(val);
-    setOverallModal(false);
+    try {
+      await saveOverallBudget(val);
+      setOverallModal(false);
+    } catch (err) {
+      showToast(err.message || 'Could not save monthly budget', 'error');
+    }
   };
 
   const handleSaveCat = async (e) => {
     e.preventDefault();
     const limit = Number(catForm.limit);
     if (!catForm.category || !Number.isFinite(limit) || limit < 0) return;
-    await saveCategoryBudget({ category: catForm.category, limit });
-    setCatModal(false);
+    try {
+      await saveCategoryBudget({ category: catForm.category, limit });
+      setCatModal(false);
+    } catch (err) {
+      showToast(err.message || 'Could not save category budget', 'error');
+    }
+  };
+
+  const handleDeleteCat = async (id) => {
+    try {
+      await deleteCategoryBudget(id);
+    } catch (err) {
+      showToast(err.message || 'Could not delete category budget', 'error');
+    }
   };
 
   const monthlySpend = subTotals.monthly;
@@ -246,7 +264,7 @@ export function BudgetsPage() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => deleteCategoryBudget(cb._id)}
+                        onClick={() => handleDeleteCat(cb._id)}
                         className="rounded-lg p-1.5 text-ink-muted hover:bg-rose-500/10 hover:text-rose-600"
                         aria-label="Delete category budget"
                       >

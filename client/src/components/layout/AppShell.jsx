@@ -23,6 +23,7 @@ import { BrandLogo } from '../../assets/BrandLogo';
 import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import { useFinance } from '../../hooks/useFinance';
+import { authService } from '../../services/authService';
 
 const NAV_ITEMS = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -36,10 +37,23 @@ const NAV_ITEMS = [
 export function AppShell({ children }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [notifOpen, setNotifOpen] = useState(false);
-  const { effectiveUser, isDemo, exitDemoMode, logout } = useAuth();
-  const { isDark, toggleDarkLight } = useTheme();
+  const { effectiveUser, isAuthenticated, isDemo, exitDemoMode, logout, updateUserLocal } = useAuth();
+  const { theme, isDark, toggleDarkLight } = useTheme();
   const { notifications } = useFinance();
   const navigate = useNavigate();
+
+  const handleToggleTheme = async () => {
+    const nextTheme = theme === 'dark' ? 'light' : 'dark';
+    toggleDarkLight();
+    if (!isDemo && isAuthenticated) {
+      try {
+        const updated = await authService.updateProfile({ theme: nextTheme });
+        updateUserLocal(updated);
+      } catch {
+        // Local theme still applied
+      }
+    }
+  };
 
   const handleLogout = async () => {
     await logout();
@@ -232,7 +246,7 @@ export function AppShell({ children }) {
 
             <button
               type="button"
-              onClick={toggleDarkLight}
+              onClick={handleToggleTheme}
               className="flex h-9 w-9 items-center justify-center rounded-xl border border-line bg-surface-2/60 text-ink-2 hover:border-line-dark transition-colors"
               aria-label="Toggle theme"
             >

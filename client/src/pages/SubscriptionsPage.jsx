@@ -10,6 +10,7 @@ import {
   PlayCircle,
 } from 'lucide-react';
 import { useFinance } from '../hooks/useFinance';
+import { useToast } from '../context/ToastContext';
 import { StatCard } from '../components/common/StatCard';
 import { EmptyState } from '../components/common/EmptyState';
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
@@ -19,6 +20,7 @@ import { getSubMonthlyCost, getSubscriptionTotals } from '../utils/financeCalcul
 import { exportToCSV, formatDate, formatMoney } from '../utils/formatters';
 
 export function SubscriptionsPage() {
+  const { showToast } = useToast();
   const {
     subscriptions,
     addSubscription,
@@ -78,10 +80,13 @@ export function SubscriptionsPage() {
 
   const handleTogglePause = async (sub) => {
     const nextStatus = sub.status === 'Active' ? 'Paused' : 'Active';
-    await updateSubscription(sub._id || sub.id, {
-      ...sub,
-      status: nextStatus,
-    });
+    try {
+      await updateSubscription(sub._id || sub.id, {
+        status: nextStatus,
+      });
+    } catch (err) {
+      showToast(err.message || 'Could not update subscription status', 'error');
+    }
   };
 
   const handleConfirmDelete = async () => {
@@ -90,6 +95,8 @@ export function SubscriptionsPage() {
     try {
       await deleteSubscription(deletingSub._id || deletingSub.id);
       setDeletingSub(null);
+    } catch (err) {
+      showToast(err.message || 'Could not delete subscription', 'error');
     } finally {
       setDeleting(false);
     }

@@ -14,6 +14,7 @@ import {
   Radar,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
 import { useFinance } from '../hooks/useFinance';
 import { StatCard } from '../components/common/StatCard';
 import { LoadingSkeleton } from '../components/common/LoadingSkeleton';
@@ -32,6 +33,7 @@ import { formatDate, formatMoney, getGreeting } from '../utils/formatters';
 
 export function DashboardPage() {
   const { effectiveUser, isDemo, enterDemoMode, exitDemoMode } = useAuth();
+  const { showToast } = useToast();
   const {
     subscriptions,
     overallBudget,
@@ -70,8 +72,12 @@ export function DashboardPage() {
     e.preventDefault();
     const val = Number(budgetInput);
     if (!Number.isFinite(val) || val < 0) return;
-    await saveOverallBudget(val);
-    setBudgetModalOpen(false);
+    try {
+      await saveOverallBudget(val);
+      setBudgetModalOpen(false);
+    } catch (err) {
+      showToast(err.message || 'Could not save monthly budget', 'error');
+    }
   };
 
   if (loading) {

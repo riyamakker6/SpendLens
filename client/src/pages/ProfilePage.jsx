@@ -96,7 +96,8 @@ export function ProfilePage() {
     showToast(`Applied ${THEMES.find((t) => t.id === themeId)?.name || themeId} theme`);
     if (!isDemo) {
       try {
-        await authService.updateProfile({ theme: themeId });
+        const updated = await authService.updateProfile({ theme: themeId });
+        updateUserLocal(updated);
       } catch {
         // local theme still applied
       }
