@@ -1,4 +1,3 @@
-
 require('dotenv').config({
   path: require('path').join(__dirname, '.env'),
 });
@@ -6,16 +5,17 @@ require('dotenv').config({
 const express = require('express');
 const cors = require('cors');
 const session = require('express-session');
+const MongoStore = require('connect-mongo');
 const mongoose = require('mongoose');
 
 const authRoutes = require('./routes/auth');
 const subscriptionRoutes = require('./routes/subscriptions');
 const reminderRoutes = require('./routes/reminders');
 const budgetRoutes = require('./routes/budget');
+const { isProductionEnv, getSessionCookieOptions } = require('./utils/sessionConfig');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const isProduction = process.env.NODE_ENV === 'production';
 
 if (!process.env.MONGODB_URI) {
   console.error('ERROR: MONGODB_URI is missing from server/.env');
@@ -27,46 +27,59 @@ if (!process.env.SESSION_SECRET) {
   process.exit(1);
 }
 
-if (isProduction) {
+if (isProductionEnv()) {
   app.set('trust proxy', 1);
 }
 
-app.use(express.json());
+app.use(express.json({ limit: '3mb' }));
 
-// app.use(cors({
-//   origin: process.env.CLIENT_ORIGIN || 'http://127.0.0.1:5500',
-//   credentials: true,
-// }));
+const envOrigins = (process.env.CLIENT_ORIGIN || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/+$/, ''))
+  .filter(Boolean);
 
-const allowedOrigins = [
-  "http://127.0.0.1:5500",
-  "http://localhost:5500",
-  "https://spendlenns.netlify.app"
-];
+const allowedOrigins = Array.from(
+  new Set([
+    ...envOrigins,
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    'http://127.0.0.1:5500',
+    'http://localhost:5500',
+    'https://spendlens.netlify.app',
+    'https://spendlenns.netlify.app',
+  ])
+);
 
-app.use(cors({
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.includes(origin)) {
-      callback(null, true);
-    } else {
-      callback(new Error("Not allowed by CORS"));
-    }
-  },
-  credentials: true
-}));
+app.use(
+  cors({
+    origin: function (origin, callback) {
+      const normalized = origin ? origin.replace(/\/+$/, '') : origin;
+      if (!normalized || allowedOrigins.includes(normalized)) {
+        callback(null, true);
+      } else {
+        const err = new Error('Not allowed by CORS');
+        err.status = 403;
+        callback(err);
+      }
+    },
+    credentials: true,
+  })
+);
 
-app.use(session({
-  name: 'spendlens.sid',
-  secret: process.env.SESSION_SECRET,
-  resave: false,
-  saveUninitialized: false,
-  cookie: {
-    httpOnly: true,
-    secure: isProduction,
-    sameSite: isProduction ? 'none' : 'lax',
-    maxAge: 24 * 60 * 60 * 1000,
-  },
-}));
+app.use(
+  session({
+    name: 'spendlens.sid',
+    secret: process.env.SESSION_SECRET,
+    resave: false,
+    saveUninitialized: false,
+    store: MongoStore.create({
+      mongoUrl: process.env.MONGODB_URI,
+      ttl: 24 * 60 * 60,
+      autoRemove: 'native',
+    }),
+    cookie: getSessionCookieOptions(),
+  })
+);
 
 app.use('/api/auth', authRoutes);
 app.use('/api/subscriptions', subscriptionRoutes);
@@ -95,8 +108,9 @@ app.use((err, req, res, next) => {
     return next(err);
   }
 
-  res.status(500).json({
-    message: 'Internal server error',
+  const status = err.status || 500;
+  res.status(status).json({
+    message: status === 403 ? err.message : 'Internal server error',
   });
 });
 
