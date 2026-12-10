@@ -17,6 +17,7 @@ export const budgetService = {
     const { data } = await api.put('/budget/categories', payload);
     return data;
   },
+  
   async removeCategory(id) {
     const { data } = await api.delete(`/budget/categories/${encodeURIComponent(id)}`);
     return data;
