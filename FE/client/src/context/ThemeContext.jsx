@@ -13,6 +13,7 @@ export function ThemeProvider({ children }) {
     localStorage.setItem(THEME_KEY, theme);
   }, [theme]);
 
+  
   const setTheme = useCallback((nextTheme) => {
     setThemeState(nextTheme || 'light');
   }, []);
