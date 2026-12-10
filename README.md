@@ -1,5 +1,7 @@
+
 # 💸 SpendLens
 https://candid-axolotl-3365af.netlify.app/
+
 
 ### Subscription Overlap & Cost Leak Detector
 
@@ -446,6 +448,7 @@ This demonstrates the complete interaction between the **frontend, backend, API 
 
 ---
 
+
 # 🌍 Deployment
 
 SpendLens uses a separated frontend/backend architecture.
@@ -562,3 +565,4 @@ Today, SpendLens combines:
 to help users understand their recurring expenses and make better decisions about their subscriptions.
 
 ### 💸 Spend smarter. Subscribe smarter. With SpendLens.
+
