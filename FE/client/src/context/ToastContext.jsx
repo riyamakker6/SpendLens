@@ -9,7 +9,6 @@ export function ToastProvider({ children }) {
   const removeToast = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
-
   const showToast = useCallback((message, type = 'success') => {
     const id = Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
     setToasts((prev) => [...prev, { id, message, type }]);
@@ -17,7 +16,6 @@ export function ToastProvider({ children }) {
       setToasts((prev) => prev.filter((t) => t.id !== id));
     }, 3400);
   }, []);
-
   return (
     <ToastContext.Provider value={{ showToast }}>
       {children}
@@ -54,7 +52,6 @@ export function ToastProvider({ children }) {
     </ToastContext.Provider>
   );
 }
-
 export function useToast() {
   const ctx = useContext(ToastContext);
   if (!ctx) throw new Error('useToast must be used within ToastProvider');
