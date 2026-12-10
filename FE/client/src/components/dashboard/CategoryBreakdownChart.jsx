@@ -17,7 +17,6 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
       </div>
     );
   }
-
   const topEntries = entries.slice(0, 6);
 
   return (
