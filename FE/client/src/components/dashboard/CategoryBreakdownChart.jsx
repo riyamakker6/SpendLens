@@ -3,6 +3,7 @@ import { CHART_COLORS } from '../../utils/constants';
 import { formatMoney } from '../../utils/formatters';
 
 export function CategoryBreakdownChart({ categoryTotals = {} }) {
+  
   const entries = Object.entries(categoryTotals)
     .map(([name, value]) => ({ name, value: Math.round(value) }))
     .filter((d) => d.value > 0)
@@ -10,6 +11,7 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
 
   const total = entries.reduce((sum, e) => sum + e.value, 0);
 
+  
   if (!entries.length) {
     return (
       <div className="flex h-64 items-center justify-center text-sm text-ink-muted">
@@ -23,7 +25,9 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
     <div className="grid grid-cols-1 sm:grid-cols-2 items-center gap-4">
       <div className="h-56 w-full">
         <ResponsiveContainer width="100%" height="100%">
+          
           <PieChart>
+            
             <Pie
               data={topEntries}
               dataKey="value"
@@ -34,10 +38,12 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
               outerRadius={82}
               paddingAngle={3}
             >
+              
               {topEntries.map((entry, index) => (
                 <Cell key={entry.name} fill={CHART_COLORS[index % CHART_COLORS.length]} />
               ))}
             </Pie>
+            
             <Tooltip
               contentStyle={{
                 backgroundColor: 'var(--surface)',
@@ -49,7 +55,9 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
               formatter={(value) => formatMoney(value)}
             />
           </PieChart>
+          
         </ResponsiveContainer>
+        
       </div>
 
       <div className="space-y-2.5">
@@ -69,9 +77,12 @@ export function CategoryBreakdownChart({ categoryTotals = {} }) {
                 <span className="font-normal text-ink-muted">({pct}%)</span>
               </div>
             </div>
+            
           );
         })}
       </div>
+      
     </div>
+    
   );
 }
