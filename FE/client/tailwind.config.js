@@ -6,8 +6,7 @@ export default {
       fontFamily: {
         sans: ['"Plus Jakarta Sans"', 'Inter', 'system-ui', 'sans-serif'],
       },
-      
-      colors: {
+       colors: {
         brand: {
           50: 'var(--primary-very-light)',
           100: 'var(--primary-light)',
@@ -15,7 +14,6 @@ export default {
           600: 'var(--primary-dark)',
           700: 'var(--primary-darker)',
         },
-        
         surface: {
           DEFAULT: 'var(--surface)',
           2: 'var(--surface-2)',
